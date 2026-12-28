@@ -1,0 +1,82 @@
+{
+  "source": "colab_controlled_experiment.ipynb (executed directly on Google Colab Pro)",
+  "gpu": "NVIDIA L4 (23034 MiB)",
+  "python_env": "Python 3.13 (Google Colab Pro)",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "dtype": "bfloat16",
+  "n_train": 4,
+  "n_test": 15,
+  "max_new_tokens_distill": 160,
+  "distilled_tool_experience_raw": "- **Parsing Excel Cell Styles/Colors**: Use `openpyxl` to extract `cell.fill.fgColor.rgb` (last 6 characters of ARGB hex) and `cell.font.bold`. Convert the extracted color to a string and check if it matches expected green style (`'0000FF'`). For nested JSON, ensure there are no missing values by checking for `None` or empty strings.\n\n- **Cleaning Dirty CSV Currency/Date Strings**: Before conversion, strip `$`, `,`, and `()` from the string. Attempt to convert the cleaned string to a float or datetime object. If conversion fails, the string is considered dirty.\n\n- **Handling Missing Values in Nested JSON**: Ensure that all required keys exist in the JSON structure. If any key is missing or has",
+  "note": "3B model hallucinated green hex as 0000FF (actually blue) and truncated rule 3 mid-sentence within 160-token budget, causing first-pass collapse (6/15 -> 1/15), while sandbox repair rescued 3/4 nested-JSON tasks (Pass@3 = 4/15).",
+  "no_exp_summary": {
+    "condition": "w/o Tool Experience",
+    "n": 15,
+    "first_pass_count": 6,
+    "first_pass_pct": 40.0,
+    "pass3_count": 6,
+    "pass3_pct": 40.0,
+    "avg_repair_iters": 1.2,
+    "by_cat": {
+      "excel_style": {
+        "n": 5,
+        "fp_count": 0,
+        "fp_pct": 0.0,
+        "pass3_count": 0,
+        "pass3_pct": 0.0,
+        "avg_rep": 2.0
+      },
+      "csv_dirty": {
+        "n": 6,
+        "fp_count": 3,
+        "fp_pct": 50.0,
+        "pass3_count": 3,
+        "pass3_pct": 50.0,
+        "avg_rep": 1.0
+      },
+      "json_agg": {
+        "n": 4,
+        "fp_count": 3,
+        "fp_pct": 75.0,
+        "pass3_count": 3,
+        "pass3_pct": 75.0,
+        "avg_rep": 0.5
+      }
+    }
+  },
+  "with_exp_summary": {
+    "condition": "w/ Tool Experience",
+    "n": 15,
+    "first_pass_count": 1,
+    "first_pass_pct": 6.67,
+    "pass3_count": 4,
+    "pass3_pct": 26.67,
+    "avg_repair_iters": 1.67,
+    "by_cat": {
+      "excel_style": {
+        "n": 5,
+        "fp_count": 0,
+        "fp_pct": 0.0,
+        "pass3_count": 0,
+        "pass3_pct": 0.0,
+        "avg_rep": 2.0
+      },
+      "csv_dirty": {
+        "n": 6,
+        "fp_count": 1,
+        "fp_pct": 16.67,
+        "pass3_count": 1,
+        "pass3_pct": 16.67,
+        "avg_rep": 1.67
+      },
+      "json_agg": {
+        "n": 4,
+        "fp_count": 0,
+        "fp_pct": 0.0,
+        "pass3_count": 3,
+        "pass3_pct": 75.0,
+        "avg_rep": 1.25
+      }
+    }
+  }
+}
