@@ -1,5 +1,5 @@
 {
-  "source": "colab_controlled_experiment.ipynb (executed directly on Google Colab Pro)",
+  "source": "colab_controlled_experiment.ipynb (Google Colab Pro, NVIDIA L4)",
   "gpu": "NVIDIA L4 (23034 MiB)",
   "python_env": "Python 3.13 (Google Colab Pro)",
   "model": "Qwen/Qwen2.5-3B-Instruct",
@@ -9,7 +9,6 @@
   "seed": 42,
   "n_train": 40,
   "n_test": 40,
-  "note_reproducibility": "Python hash(item['id']) is salted per interpreter session when PYTHONHASHSEED is unset, explaining minor distractor-shuffle differences relative to archive_run1_api/.",
   "train_summary": {
     "baseline": {
       "method": "Train Baseline",
