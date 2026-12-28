@@ -1,0 +1,39 @@
+{
+  "runtime": "runtimes/r-54113de2-0573-4e88-b7f8-561caffc2594",
+  "gpu": "NVIDIA L4 (23034 MiB)",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "dtype": "bfloat16",
+  "n_train": 4,
+  "n_test": 15,
+  "train_outcomes": [
+    {"id": "tr_xl_green", "cat": "excel_style", "first_pass": false, "passed": false, "repair_iters": 2},
+    {"id": "tr_csv_sum", "cat": "csv_dirty", "first_pass": true, "passed": true, "repair_iters": 0},
+    {"id": "tr_json_avg", "cat": "json_agg", "first_pass": true, "passed": true, "repair_iters": 0},
+    {"id": "tr_xl_red_vals", "cat": "excel_style", "first_pass": false, "passed": false, "repair_iters": 2}
+  ],
+  "distilled_tool_experience": [
+    "For parsing Excel cell styles/colors, ensure the use of `openpyxl` to extract `cell.fill.fgColor.rgb` and check for `cell.font.bold`.",
+    "For cleaning dirty CSV currency/date strings, strip unwanted characters (`$`, `,`, `(`, `)`) from the string before converting to a float or datetime object.",
+    "For handling nested JSON with missing values, use `pandas.read_json()` to parse JSON and then fill or drop missing values using appropriate methods like `fillna()`.",
+    "For validating nested JSON structures, ensure that all required keys are present and handle missing values gracefully."
+  ],
+  "note": "Distillation prompt reminded the model of openpyxl/strip/None heuristics based on train errors; the 3B model over-generalized Rule 3 by suggesting pandas.read_json() for nested JSON.",
+  "no_exp_summary": {
+    "condition": "w/o Tool Experience", "n": 15, "first_pass_count": 6, "first_pass_pct": 40.0,
+    "pass3_count": 6, "pass3_pct": 40.0, "avg_repair_iters": 1.2, "avg_tot_tok": 949.1, "avg_lat_s": 16.54,
+    "by_cat": {
+      "excel_style": {"n": 5, "fp_count": 0, "fp_pct": 0.0, "pass_count": 0, "pass_pct": 0.0, "avg_rep": 2.0},
+      "csv_dirty": {"n": 6, "fp_count": 3, "fp_pct": 50.0, "pass_count": 3, "pass_pct": 50.0, "avg_rep": 1.0},
+      "json_agg": {"n": 4, "fp_count": 3, "fp_pct": 75.0, "pass_count": 3, "pass_pct": 75.0, "avg_rep": 0.5}
+    }
+  },
+  "with_exp_summary": {
+    "condition": "w/ Tool Experience", "n": 15, "first_pass_count": 5, "first_pass_pct": 33.33,
+    "pass3_count": 5, "pass3_pct": 33.33, "avg_repair_iters": 1.33, "avg_tot_tok": 1411.3, "avg_lat_s": 18.39,
+    "by_cat": {
+      "excel_style": {"n": 5, "fp_count": 2, "fp_pct": 40.0, "pass_count": 2, "pass_pct": 40.0, "avg_rep": 1.2},
+      "csv_dirty": {"n": 6, "fp_count": 2, "fp_pct": 33.3, "pass_count": 2, "pass_pct": 33.3, "avg_rep": 1.33},
+      "json_agg": {"n": 4, "fp_count": 1, "fp_pct": 25.0, "pass_count": 1, "pass_pct": 25.0, "avg_rep": 1.5}
+    }
+  }
+}
