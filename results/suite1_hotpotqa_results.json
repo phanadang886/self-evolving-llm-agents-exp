@@ -1,0 +1,136 @@
+{
+  "source": "colab_controlled_experiment.ipynb (executed directly on Google Colab Pro)",
+  "gpu": "NVIDIA L4 (23034 MiB)",
+  "python_env": "Python 3.13 (Google Colab Pro)",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "dtype": "bfloat16",
+  "embedder": "sentence-transformers/all-MiniLM-L6-v2",
+  "dataset": "hotpotqa/hotpot_qa (distractor, validation)",
+  "seed": 42,
+  "n_train": 40,
+  "n_test": 40,
+  "note_reproducibility": "Python hash(item['id']) is salted per interpreter session when PYTHONHASHSEED is unset, explaining minor distractor-shuffle differences relative to archive_run1_api/.",
+  "train_summary": {
+    "baseline": {
+      "method": "Train Baseline",
+      "n": 40,
+      "em_pct": 35.0,
+      "f1_pct": 44.28,
+      "avg_in_tok": 717.8,
+      "avg_out_tok": 103.5,
+      "avg_tot_tok": 821.3,
+      "avg_lat_s": 4.54,
+      "tok_per_success": 2346.5,
+      "em_count": 14
+    },
+    "reflexion_le2": {
+      "method": "Train Reflexion (<=2)",
+      "n": 40,
+      "em_pct": 45.0,
+      "f1_pct": 59.08,
+      "avg_in_tok": 1368.4,
+      "avg_out_tok": 229.4,
+      "avg_tot_tok": 1597.8,
+      "avg_lat_s": 10.04,
+      "tok_per_success": 3550.7,
+      "em_count": 18,
+      "avg_trials": 1.65
+    },
+    "fail_to_success_pairs": 4,
+    "solved_trajectories": 18
+  },
+  "test_results": [
+    {
+      "method": "Baseline (CoT)",
+      "n": 40,
+      "em_pct": 55.0,
+      "f1_pct": 61.68,
+      "avg_in_tok": 733.0,
+      "avg_out_tok": 93.2,
+      "avg_tot_tok": 826.3,
+      "avg_lat_s": 4.08,
+      "tok_per_success": 1502.3,
+      "em_count": 22
+    },
+    {
+      "method": "Reflexion (<=3 trials)",
+      "n": 40,
+      "em_pct": 67.5,
+      "f1_pct": 73.25,
+      "avg_in_tok": 1603.5,
+      "avg_out_tok": 262.0,
+      "avg_tot_tok": 1865.5,
+      "avg_lat_s": 11.42,
+      "tok_per_success": 2763.6,
+      "em_count": 27,
+      "avg_trials": 1.82
+    },
+    {
+      "method": "ExpeL-lite (R0, k=2)",
+      "n": 40,
+      "em_pct": 37.5,
+      "f1_pct": 50.71,
+      "avg_in_tok": 1041.8,
+      "avg_out_tok": 90.8,
+      "avg_tot_tok": 1132.6,
+      "avg_lat_s": 4.05,
+      "tok_per_success": 3020.3,
+      "em_count": 15
+    },
+    {
+      "method": "EvolveR-SFT-lite (no ret)",
+      "n": 40,
+      "em_pct": 57.5,
+      "f1_pct": 63.58,
+      "avg_in_tok": 733.0,
+      "avg_out_tok": 90.4,
+      "avg_tot_tok": 823.4,
+      "avg_lat_s": 5.49,
+      "tok_per_success": 1432.0,
+      "em_count": 23
+    },
+    {
+      "method": "EvolveR-SFT-lite (+ret k=3)",
+      "n": 40,
+      "em_pct": 57.5,
+      "f1_pct": 66.38,
+      "avg_in_tok": 788.9,
+      "avg_out_tok": 91.0,
+      "avg_tot_tok": 880.0,
+      "avg_lat_s": 5.53,
+      "tok_per_success": 1530.3,
+      "em_count": 23
+    }
+  ],
+  "expel_insights_extracted": [
+    {
+      "text": "What event or venue is associated with the question?",
+      "score": 7
+    },
+    {
+      "text": "[2] [5] What group did Carlene LeFevre and Rich LeFevre form in Brooklyn, New York City? | Identify the \"First Family of Competitive Eating\" formed by Rich LeFevre and Carlene LeFevre.",
+      "score": 3
+    },
+    {
+      "text": "[2] [7] What event or venue, movie, or specific location is associated with the question?",
+      "score": 3
+    },
+    {
+      "text": "[6] What specific animated movie starred Danny DeVito? | Identify the movie first, then find the actor's other works.",
+      "score": 2
+    },
+    {
+      "text": "[8] What specific location or production company is associated with the question?",
+      "score": 2
+    }
+  ],
+  "evolver_sft": {
+    "sft_losses": [
+      0.3368,
+      0.2634
+    ],
+    "lora_r": 8,
+    "epochs": 2,
+    "solved_trajectories": 18
+  }
+}
