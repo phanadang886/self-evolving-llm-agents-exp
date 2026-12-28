@@ -1,54 +1,49 @@
-# Controlled Reproducibility Experiments: Experience-Driven Self-Evolution of LLM Agents
+# Thực nghiệm kiểm chứng: Tự tiến hóa dựa trên kinh nghiệm của LLM Agents
 
-Companion reproducibility repository for **Section 4.8** and **Appendix A** of the course report:
-*Tự tiến hóa dựa trên kinh nghiệm của tác tử sử dụng mô hình ngôn ngữ lớn (Experience-Driven Self-Evolution of LLM Agents)* — **Group 7, INT3209E 3, University of Engineering and Technology (UET–VNU)**.
+Kho lưu trữ này chứa mã nguồn, notebook đã chạy, dữ liệu JSON và ảnh chụp đầu ra trên Google Colab Pro phục vụ **Mục 4.8** và **Phụ lục A** trong báo cáo bài tập lớn học phần **Khai phá dữ liệu (INT3209E 3)**, Nhóm 7, Trường Đại học Công nghệ, ĐHQGHN (UET-VNU).
 
-## Environment
+## Môi trường thực nghiệm
 
-- **Platform:** Google Colab Pro (Python 3.13)
-- **GPU:** `NVIDIA L4` (23,034 MiB VRAM)
-- **Base model:** `Qwen/Qwen2.5-3B-Instruct` (`bfloat16`, deterministic greedy decoding `temperature=0.0` except where sampling is specified)
-- **Embedder:** `sentence-transformers/all-MiniLM-L6-v2` (CPU)
-- **Random seed:** `seed = 42`
+- **Nền tảng:** Google Colab Pro (Python 3.13)
+- **GPU:** `NVIDIA L4` (23.034 MiB VRAM)
+- **Mô hình nền:** `Qwen/Qwen2.5-3B-Instruct` (`bfloat16`, `temperature = 0.0` cho suy luận chuẩn)
+- **Bộ nhúng văn bản:** `sentence-transformers/all-MiniLM-L6-v2` (CPU)
+- **Hạt giống ngẫu nhiên:** `seed = 42`
 
-> **Note on `PYTHONHASHSEED`:** `colab_controlled_experiment.ipynb` uses `random.Random(hash(item["id"]) & 0xFFFFFFFF)` to shuffle distractor passages. Because Python salts `hash()` per interpreter process when `PYTHONHASHSEED` is unset, exact passage orderings can vary slightly across sessions. The primary tables and figures in the report correspond **100% verbatim** to the executed notebook saved in this repository (`results/suite1_hotpotqa_results.json` and `results/suite2_tools_results.json`). Outputs from our earlier Colab API pilot run are preserved transparently under `results/archive_run1_api/`.
+## Kết quả đo được
 
-## Summary of Results (Primary Executed Run)
+### Thí nghiệm 1: HotpotQA `distractor` (`validation`, 40 train / 40 test)
 
-### Suite 1 — HotpotQA `distractor` (40 train / 40 test)
-
-| Method | EM (%) | F1 (%) | Avg In Tok | Avg Tot Tok | Avg Lat (s) | Tok / Success |
+| Cấu hình | EM (%) | F1 (%) | Tok vào | Tok tổng | Độ trễ (s) | Token / câu đúng |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Baseline (CoT, 1 trial) | 55.00 | 61.68 | 733.0 | 826.3 | 4.08 | 1502.3 |
-| Reflexion (≤3 trials; avg 1.82) | **67.50** | **73.25** | 1603.5 | 1865.5 | 11.42 | 2763.6 |
-| ExpeL-lite (R0, k=2) | 37.50 | 50.71 | 1041.8 | 1132.6 | **4.05** | 3020.3 |
-| EvolveR-SFT-lite (no ret) | 57.50 | 63.58 | 733.0 | **823.4** | 5.49 | **1432.0** |
-| EvolveR-SFT-lite (+ret k=3) | 57.50 | 66.38 | 788.9 | 880.0 | 5.53 | 1530.3 |
+| Baseline (CoT, 1 lượt) | 55,00 | 61,68 | 733,0 | 826,3 | 4,08 | 1.502,3 |
+| Reflexion (≤3 lượt; TB 1,82) | **67,50** | **73,25** | 1.603,5 | 1.865,5 | 11,42 | 2.763,6 |
+| ExpeL-lite (R0, k=2) | 37,50 | 50,71 | 1.041,8 | 1.132,6 | **4,05** | 3.020,3 |
+| EvolveR-SFT-lite (tắt truy xuất) | 57,50 | 63,58 | 733,0 | **823,4** | 5,49 | **1.432,0** |
+| EvolveR-SFT-lite (bật top-3) | 57,50 | 66,38 | 788,9 | 880,0 | 5,53 | 1.530,3 |
 
-*Train split (n = 40):* Baseline EM = 35.0% (14/40, F1 = 44.28%); Reflexion (≤2) EM = 45.0% (18/40, F1 = 59.08%, 4 fail→success pairs).  
-*EvolveR-SFT-lite (LoRA r = 8, 2 epochs on 18 solved trajectories):* `Epoch 1 loss: 0.3368`, `Epoch 2 loss: 0.2634`.
+Trên tập huấn luyện (`n = 40`), Baseline đạt EM `35,0%` (`14/40`, F1 `44,28%`) và Reflexion (≤2 lượt) đạt `45,0%` (`18/40`, F1 `59,08%`, tạo `4` cặp thất bại chuyển sang thành công). Khi tinh chỉnh LoRA (`r = 8`, 2 epoch trên 18 quỹ đạo đúng), hàm mất mát giảm từ `0,3368` xuống `0,2634`.
 
-### Suite 2 — Python Tool Synthesis & Sandbox Verification (4 train / 15 test)
+### Thí nghiệm 2: Sinh công cụ Python kiểm thử qua `sandbox` (4 train / 15 test)
 
-| Category (n) | w/o Tool Exp (FP / Pass@3) | w/ Tool Exp (FP / Pass@3) | Avg Repair (w/o) | Avg Repair (w/) |
+| Nhóm tác vụ (số bài) | Không KN (FP / Pass@3) | Có KN (FP / Pass@3) | TB lượt sửa (Không KN) | TB lượt sửa (Có KN) |
 | :--- | :---: | :---: | :---: | :---: |
-| `excel_style` (5) | 0/5 (0.0%) / 0/5 | 0/5 (0.0%) / 0/5 | 2.00 | 2.00 |
-| `csv_dirty` (6) | **3/6 (50.0%)** / **3/6** | 1/6 (16.7%) / 1/6 | **1.00** | 1.67 |
-| `json_agg` (4) | **3/4 (75.0%)** / 3/4 | 0/4 (0.0%) / 3/4 | **0.50** | 1.25 |
-| **Overall (15)** | **6/15 (40.0%)** / **6/15** | 1/15 (6.7%) / 4/15 | **1.20** | 1.67 |
+| `excel_style` (5) | 0/5 (0,0%) / 0/5 | 0/5 (0,0%) / 0/5 | 2,00 | 2,00 |
+| `csv_dirty` (6) | **3/6 (50,0%)** / **3/6** | 1/6 (16,7%) / 1/6 | **1,00** | 1,67 |
+| `json_agg` (4) | **3/4 (75,0%)** / 3/4 | 0/4 (0,0%) / 3/4 | **0,50** | 1,25 |
+| **Tổng hợp (15)** | **6/15 (40,0%)** / **6/15** | 1/15 (6,7%) / 4/15 | **1,20** | 1,67 |
 
-Within a 160-token distillation budget, the 3B model hallucinated the green hex code as `'0000FF'` (blue) and truncated rule 3 mid-sentence — collapsing first-pass accuracy from `6/15` to `1/15` while sandbox error feedback rescued `3/4` nested-JSON tasks (`Pass@3 = 4/15`).
+Trong giới hạn 160 token khi tự rút quy tắc, mô hình 3B gán nhầm mã màu xanh lá thành `'0000FF'` (mã màu xanh dương) và cắt cụt câu ở quy tắc thứ ba, khiến tỷ lệ đạt lần đầu giảm từ `6/15` xuống `1/15`. Vòng sửa lỗi dựa trên thông báo từ `sandbox` sau đó cứu được `3/4` tác vụ JSON lồng nhau (`Pass@3 = 4/15`).
 
-## Repository Structure
+## Cấu trúc thư mục
 
-```
+```text
 .
-├── colab_controlled_experiment.ipynb      # Executed Colab notebook with all cell outputs
-├── colab_experiment_runner.py             # Standalone Python runner script
+├── colab_controlled_experiment.ipynb      # Notebook đã chạy kèm đầy đủ đầu ra các cell
+├── colab_experiment_runner.py             # Kịch bản Python độc lập để chạy lại
 ├── results/
-│   ├── suite1_hotpotqa_results.json       # Primary Run 2 HotpotQA metrics & extracted insights
-│   ├── suite2_tools_results.json          # Primary Run 2 Tool Sandbox metrics & raw rules
-│   └── archive_run1_api/                  # Earlier Colab API pilot run (transparent archive)
+│   ├── suite1_hotpotqa_results.json       # Kết quả Thí nghiệm 1 và 5 insight ExpeL-lite
+│   └── suite2_tools_results.json          # Kết quả Thí nghiệm 2 và quy tắc thô tự rút
 └── screenshots/
     ├── cell1_gpu_setup.png
     ├── cell2_hotpotqa_baseline_reflexion.png
@@ -56,9 +51,14 @@ Within a 160-token distillation budget, the 3B model hallucinated the green hex 
     └── cell5_mem2evolve_tools.png
 ```
 
-## Execution Screenshots
+## Cách chạy lại
 
-![Cell 1: GPU check and model loading](screenshots/cell1_gpu_setup.png)
-![Cell 2: HotpotQA Baseline and Reflexion](screenshots/cell2_hotpotqa_baseline_reflexion.png)
-![Cell 4: EvolveR-SFT-lite training and eval](screenshots/cell4_evolver_sft.png)
-![Cell 5: Mem2Evolve-lite tool synthesis](screenshots/cell5_mem2evolve_tools.png)
+- Mở trực tiếp `colab_controlled_experiment.ipynb` trên Google Colab (chọn runtime GPU `L4`) và chạy lần lượt từ Cell 1 đến Cell 5.
+- Hoặc chạy bằng dòng lệnh trên máy có GPU tương đương: `PYTHONHASHSEED=42 python colab_experiment_runner.py`. Đặt `PYTHONHASHSEED=42` giúp cố định thứ tự xáo trộn các đoạn văn gây nhiễu giữa các phiên Python.
+
+## Ảnh chụp đầu ra trên Google Colab Pro
+
+![Cell 1: Kiểm tra GPU và tải mô hình](screenshots/cell1_gpu_setup.png)
+![Cell 2: HotpotQA Baseline và Reflexion](screenshots/cell2_hotpotqa_baseline_reflexion.png)
+![Cell 4: Huấn luyện và đánh giá EvolveR-SFT-lite](screenshots/cell4_evolver_sft.png)
+![Cell 5: Sinh công cụ Python với Mem2Evolve-lite](screenshots/cell5_mem2evolve_tools.png)
