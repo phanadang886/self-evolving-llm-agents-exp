@@ -1,0 +1,30 @@
+{
+  "runtime": "runtimes/r-54113de2-0573-4e88-b7f8-561caffc2594",
+  "gpu": "NVIDIA L4 (23034 MiB)",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "dtype": "bfloat16",
+  "dataset": "hotpotqa/hotpot_qa (distractor, validation)",
+  "seed": 42,
+  "n_train": 40,
+  "n_test": 40,
+  "test_types": {"bridge": 28, "comparison": 12},
+  "train_summary": {
+    "baseline": {"em_pct": 40.0, "f1_pct": 45.25, "em_count": 16, "avg_tot_tok": 820.7, "avg_lat_s": 4.81},
+    "reflexion_le2": {"em_pct": 42.5, "f1_pct": 48.06, "em_count": 17, "avg_tot_tok": 1556.6, "avg_lat_s": 10.28, "avg_trials": 1.6},
+    "fail_to_success_pairs": 1,
+    "solved_trajectories": 17
+  },
+  "test_results": [
+    {"method": "Baseline (CoT)", "n": 40, "em_pct": 47.5, "f1_pct": 54.07, "avg_in_tok": 726.2, "avg_out_tok": 107.5, "avg_tot_tok": 833.7, "avg_lat_s": 4.83, "tok_per_success": 1755.1, "em_count": 19},
+    {"method": "Reflexion (<=3 trials)", "n": 40, "em_pct": 50.0, "f1_pct": 54.37, "avg_in_tok": 1852.7, "avg_out_tok": 315.0, "avg_tot_tok": 2167.7, "avg_lat_s": 14.16, "tok_per_success": 4335.4, "em_count": 20, "avg_trials": 2.05},
+    {"method": "ExpeL-lite (R0, k=2)", "n": 40, "em_pct": 45.0, "f1_pct": 50.17, "avg_in_tok": 975.4, "avg_out_tok": 102.0, "avg_tot_tok": 1077.4, "avg_lat_s": 4.66, "tok_per_success": 2394.2, "em_count": 18},
+    {"method": "EvolveR-SFT-lite (no ret)", "n": 40, "em_pct": 42.5, "f1_pct": 51.78, "avg_in_tok": 726.2, "avg_out_tok": 88.3, "avg_tot_tok": 814.5, "avg_lat_s": 5.56, "tok_per_success": 1916.5, "em_count": 17},
+    {"method": "EvolveR-SFT-lite (+ret k=3)", "n": 40, "em_pct": 42.5, "f1_pct": 47.26, "avg_in_tok": 786.7, "avg_out_tok": 87.2, "avg_tot_tok": 873.9, "avg_lat_s": 5.49, "tok_per_success": 2056.2, "em_count": 17}
+  ],
+  "expel_insights_extracted": [
+    {"text": "In the same year as given film, search for actor's other projects", "score": 3},
+    {"text": "In the same year as given film, search for actor's other projects", "score": 3},
+    {"text": "[4] In an answer-specific context, identify the entity related to the query (e.g., director, member of a duo, owner of a brewery) and trace back to the required information.", "score": 2}
+  ],
+  "evolver_eb": {"unique_principles": 18, "added": 18, "merged_at_0.85": 0, "sft_losses": [0.3323, 0.2509]}
+}
